@@ -4,17 +4,57 @@ A Flask API for a personal notes app. Each user registers and logs in with a JWT
 
 Authentication matches the JWT client from the [summative lab client apps](https://github.com/learn-co-curriculum/flask-c10-summative-lab-sessions-and-jwt-clients) (`client-with-jwt`). That client proxies API calls to `http://localhost:5555`. Passwords are hashed with Flask-Bcrypt and are never returned by the API.
 
-## Installation
+## Setup
 
-From the project root, with Python 3.8.13 or newer and Pipenv installed:
+1. Install Python 3.8.13 or newer and [Pipenv](https://pipenv.pypa.io/en/latest/).
+   Open a terminal in the project root.
+2. Install the pinned project dependencies:
 
-```bash
-pipenv install
-pipenv run python -m flask --app app db upgrade
-pipenv run python seed.py
-```
+   ```bash
+   pipenv install
+   ```
 
-`pipenv install` installs the pinned dependencies. `flask db upgrade` creates the SQLite database in `instance/app.db`. `python seed.py` loads two example users and their notes. Running the seed again replaces that starter data.
+3. Set `SECRET_KEY` and `JWT_SECRET_KEY` to separate, randomly generated values.
+   In PowerShell, run these commands in the same terminal you will use to start
+   the API:
+
+   ```powershell
+   $env:SECRET_KEY = (pipenv run python -c "import secrets; print(secrets.token_hex(32))")
+   $env:JWT_SECRET_KEY = (pipenv run python -c "import secrets; print(secrets.token_hex(32))")
+   ```
+
+   In Bash, use:
+
+   ```bash
+   export SECRET_KEY="$(pipenv run python -c 'import secrets; print(secrets.token_hex(32))')"
+   export JWT_SECRET_KEY="$(pipenv run python -c 'import secrets; print(secrets.token_hex(32))')"
+   ```
+
+   These environment variable settings last only for the current terminal
+   session. Set them again in a new terminal before starting the API. Do not
+   use the built-in development fallback keys in a deployed environment.
+4. Create or update the SQLite database:
+
+   ```bash
+   pipenv run python -m flask --app app db upgrade
+   ```
+
+   By default, the database is stored at `instance/app.db`.
+5. (Optional) Load the example users and notes:
+
+   ```bash
+   pipenv run python seed.py
+   ```
+
+   The seed creates two example users. Running it again replaces that starter
+   data.
+6. Start the API:
+
+   ```bash
+   pipenv run python -m flask --app app run --port 5555
+   ```
+
+   The API is then available at http://127.0.0.1:5555.
 
 On Python 3.14 and above, `server/compat.py` restores the AST node names that the pinned Werkzeug 2.2.2 and pytest 7.2.0 releases still use.
 
@@ -25,17 +65,7 @@ Seeded logins, both with password `password`:
 | `demo` | 12 |
 | `jordan` | 4 |
 
-Set `SECRET_KEY` and `JWT_SECRET_KEY` in the environment before using this API outside local development.
-
 ## Run
-
-From the project root:
-
-```bash
-pipenv run python -m flask --app app run --port 5555
-```
-
-The API is then available at http://127.0.0.1:5555.
 
 To try it with the provided JWT frontend, start that client (`npm start` in `client-with-jwt`) while this API is running on port 5555. The client stores the token and sends `Authorization: Bearer <token>` on later requests.
 
